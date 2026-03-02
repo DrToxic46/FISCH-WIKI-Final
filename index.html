@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fisch Wiki - Official Database</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --bg: #f8f9fa;
+            --sidebar-bg: #ffffff;
+            --text: #333;
+            --border: #dadce0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 15px 40px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #5f6368;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 350px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        .list-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f3f4;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .list-item:hover {
+            background-color: #f1f3f4;
+        }
+
+        .list-item.selected {
+            background-color: #e8f0fe;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .details-panel {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .info-card {
+            max-width: 800px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .info-card h2 {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .stat-row {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .label {
+            font-weight: bold;
+            width: 150px;
+            display: inline-block;
+        }
+
+        .passive-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fdf7e3;
+            border-left: 5px solid #f1c40f;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Fisch Wiki - Official Rod & Mutation Database</h1>
+</header>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('rods')">Fishing Rods</button>
+    <button class="tab-btn" onclick="switchTab('mutations')">Mutations</button>
+</div>
+
+<div class="main-content">
+    <div class="sidebar" id="sidebar">
+        </div>
+    <div class="details-panel" id="details-panel">
+        <div style="text-align: center; color: #777; margin-top: 50px;">
+            <h3>Select an item from the list to view full data</h3>
+        </div>
+    </div>
+</div>
+
+<script>
+    const database = {
+        rods: [
+            { name: "Flimsy Rod", p: "0", luck: "0", lure: "0", w: "10.4 kg", pass: "Starter rod." },
+            { name: "Training Rod", p: "300", luck: "10", lure: "-70", w: "9 kg", pass: "None." },
+            { name: "Plastic Rod", p: "750", luck: "10", lure: "15", w: "100 kg", pass: "None." },
+            { name: "Carbon Rod", p: "2,000", luck: "15", lure: "25", w: "600 kg", pass: "None." },
+            { name: "Long Rod", p: "3,000", luck: "20", lure: "80", w: "250 kg", pass: "None." },
+            { name: "Fast Rod", p: "4,000", luck: "70", lure: "10", w: "N/A", pass: "None." },
+            { name: "Lucky Rod", p: "4,500", luck: "20", lure: "177", w: "N/A", pass: "None." },
+            { name: "Stone Rod", p: "2,000", luck: "-5", lure: "40", w: "50,000 kg", pass: "None." },
+            { name: "Phoenix Rod", p: "50,000", luck: "55", lure: "80", w: "8,000 kg", pass: "None." },
+            { name: "Steady Rod", p: "7,000", luck: "-60", lure: "35", w: "250,000 kg", pass: "Increases shake button size." },
+            { name: "Fortune Rod", p: "11,000", luck: "30", lure: "200", w: "3,000 kg", pass: "None." },
+            { name: "Rapid Rod", p: "12,000", luck: "89", lure: "49", w: "800 kg", pass: "None." },
+            { name: "Magnet Rod", p: "15,000", luck: "-10", lure: "0", w: "10,000 kg", pass: "Greatly increases Crate chances." },
+            { name: "Wildflower Rod", p: "7,000", luck: "70", lure: "75", w: "700 kg", pass: "30% chance to catch Mother Nature (3x Value)." },
+            { name: "Eidolon Rod", p: "2,000,000", luck: "100", lure: "50", w: "Infinite", pass: "+40% Progress Speed; 35% chance for Phantom (4.5x). Sets Progress Speed to +666% and Control to 0.7 after 70% Progress." },
+            { name: "Dreambreaker", p: "5,000,000", luck: "120", lure: "215", w: "Infinite", pass: "+15% Progress Speed; Day: -50% Weight; Night: +50% Weight, 35% chance for Distraught (8.5x)." },
+            { name: "Nocturnal Rod", p: "11,000", luck: "50", lure: "70", w: "10,000 kg", pass: "Removes time preference Luck penalty." },
+            { name: "Aurora Rod", p: "70,000", luck: "45", lure: "60", w: "6,000 kg", pass: "15% chance for Aurora (6.5x); 30% during Aurora Borealis." },
+            { name: "Precision Rod", p: "12,000", luck: "20", lure: "150", w: "15 kg", pass: "None." },
+            { name: "Wisdom Rod", p: "2,000", luck: "55", lure: "80", w: "2,000 kg", pass: "+5% XP for perfect streak; -10% XP for failed." },
+            { name: "Resourceful Rod", p: "1,000", luck: "30", lure: "60", w: "1,000 kg", pass: "Doubles bait effect; 60% chance to save bait." },
+            { name: "Voyager Rod", p: "300,000", luck: "45", lure: "85", w: "N/A", pass: "Laser fills 20% progress; 35% chance for Fossilized (2.5x)." },
+            { name: "Riptide Rod", p: "3,500", luck: "60", lure: "100", w: "3,500 kg", pass: "After 3 perfect catches: 5 enhanced casts (+30% Luck, +25% Lure Speed)." },
+            { name: "Seasons Rod", p: "8,000", luck: "25", lure: "70", w: "8,000 kg", pass: "Receive seasonal bonuses based on current Season." },
+            { name: "The L Rod", p: "55,000", luck: "45", lure: "90", w: "55,000 kg", pass: "36% chance for special catch (5.5x)." },
+            { name: "Arctic Rod", p: "25,000", luck: "25", lure: "45", w: "7,500 kg", pass: "All fish caught are Frozen (1.3x)." },
+            { name: "Ice Warpers Rod", p: "65,000", luck: "50", lure: "60", w: "75,000 kg", pass: "25% chance for Blighted (3x)." },
+            { name: "Avalanche Rod", p: "35,000", luck: "40", lure: "68", w: "65,000 kg", pass: "25% chance for Sleet (2.4x)." },
+            { name: "Crystalized Rod", p: "35,000", luck: "35", lure: "45", w: "25,000 kg", pass: "20% chance for Crystalized (3x)." },
+            { name: "Summit Rod", p: "500,000", luck: "45", lure: "75", w: "200,000 kg", pass: "40% Frozen, 20% Sleet, 15% Blighted; +10% Progress Speed." },
+            { name: "Scurvy Rod", p: "40,000", luck: "25", lure: "50", w: "2,000 kg", pass: "15% chance for Greedy (4x)." },
+            { name: "Tempest Rod", p: "500,000", luck: "90", lure: "120", w: "80,000 kg", pass: "+15% progress speed." },
+            { name: "Abyssal Specter Rod", p: "850,000", luck: "60", lure: "90", w: "Infinite", pass: "+20% weight buff; 25% chance for Abyssal (3.5x)." },
+            { name: "Poseidon Rod", p: "700,000", luck: "50", lure: "165", w: "100,000 kg", pass: "25% chance for 75% base value; 10% chance for King's Blessing (5.5x)." },
+            { name: "Zeus Rod", p: "850,000", luck: "70", lure: "90", w: "65,000 kg", pass: "10% thunderstorm chance; 90% Electric Shock (3.5x) in storms." },
+            { name: "Kraken Rod", p: "950,000", luck: "60", lure: "185", w: "115,000 kg", pass: "20% double fish; 10% double with Tentacle Surge (7.8x)." },
+            { name: "Depthseeker Rod", p: "40,000", luck: "55", lure: "70", w: "70,000 kg", pass: "+5% Progress Speed." },
+            { name: "Champions Rod", p: "90,000", luck: "45", lure: "65", w: "100,000 kg", pass: "None." },
+            { name: "Reinforced Rod", p: "20,000", luck: "40", lure: "65", w: "Infinite", pass: "Enables fishing in Roslit Volcano/Brine Pool." },
+            { name: "The Boom Ball", p: "50,000", luck: "0", lure: "0", w: "500,000,000 kg", pass: "50% chance for Exploded (0.1x); +100% Progress Speed." }
+        ],
+        mutations: [
+            { name: "Tryhard", mult: "10x", appearance: "Translucent red, bright sparkling particles.", source: "Tryhard Rod (100% chance)." },
+            { name: "Fabulous", mult: "9.6x", appearance: "Vibrant glow, covered in smoke and emits sparkles.", source: "Fabulous Rod (26% chance)." },
+            { name: "Permafrost", mult: "9.5x", appearance: "Bright white with snowflake particles.", source: "North Pole (25% chance)." },
+            { name: "Darkness", mult: "9.4x", appearance: "Dark silhouette.", source: "Sword Of Darkness (100% chance during passive)." },
+            { name: "Frostbitten", mult: "9x", appearance: "Dark blue with snowy particles.", source: "Maelstrom Rod (30% chance)." },
+            { name: "Mastered", mult: "9x", appearance: "Translucent changing between blue/red with gleaming particles.", source: "Luminescent/Ruinous Oath (100% perfect catch)." },
+            { name: "Umbra", mult: "9x", appearance: "Orange, black, and blue with a large black hole.", source: "Fang of the Eclipse during Eclipse (10%)." },
+            { name: "Mossy", mult: "8.7x", appearance: "Dark green, mossy texture, sparkling green particles.", source: "Elder Mossripper (5% or every 2 mins)." },
+            { name: "Puritas", mult: "8.7x", appearance: "Light blue shades, ringed with butterflies.", source: "Onirifalx (3% chance)." },
+            { name: "Breezed", mult: "8.6x", appearance: "Yellow and white colors, rocky texture.", source: "Wind Elemental (25% chance)." },
+            { name: "Distraught", mult: "8.5x", appearance: "Black and white, distorted effect.", source: "Dreambreaker (25% day / 35% night)." },
+            { name: "Blessed", mult: "8.5x", appearance: "Bright white/yellow neon, winged particle center.", source: "Seraphic Rod (30% chance)." },
+            { name: "Serene", mult: "8.5x", appearance: "Darker blue with trailing particles.", source: "Polaris Serenade (20%) or Duskwire (2-4%)." },
+            { name: "Gleebous", mult: "8x", appearance: "Neon green with green particles.", source: "Blade Of Glorp (23%) or UFO crash (5%)." },
+            { name: "Glacial", mult: "8x", appearance: "White/light blue, snowy texture with snowflakes.", source: "Frostbane Rod (1-10%) or Admin Events." },
+            { name: "Glowy", mult: "8x", appearance: "Grayish-white, very bright.", source: "Glowworm bait (100%) or Noctone (40%)." },
+            { name: "Nocturnal", mult: "8x", appearance: "Completely dark, obsidian textures.", source: "Wingripper during night (7% chance)." },
+            { name: "Atomic", mult: "8x", appearance: "Bright yellow with multiple neon particles.", source: "Atomic Nuke radius (100% chance)." },
+            { name: "Chaotic", mult: "8x", appearance: "Partially translucent black and white, emits particles.", source: "Chaotic enchant, Duskwire (30-98%), or Axe of Rhoads (5%)." },
+            { name: "Tentacle Surge", mult: "7.8x", appearance: "Grainy midnight blue texture.", source: "Kraken Rod (5% chance)." },
+            { name: "Jackpot", mult: "7.77x", appearance: "Bright yellow and green glow.", source: "Random Rod (50% chance)." },
+            { name: "Magical", mult: "7.2x", appearance: "Purple with a sandy texture.", source: "Merlin's Staff (25% chance)." },
+            { name: "Infernal", mult: "7x", appearance: "Bright orange, rocky texture, blazing fire particles.", source: "Cinderstring (5-15% chance)." },
+            { name: "Flora", mult: "7x", appearance: "Purple with sandy texture and circling butterflies.", source: "Chrysalis (8-100% chance)." },
+            { name: "Diurnal", mult: "7x", appearance: "Completely dark, obsidian textures.", source: "Wingripper during day (27% chance)." },
+            { name: "Sacratus", mult: "7x", appearance: "Two shades of light blue with a star.", source: "Onirifalx (7% chance)." },
+            { name: "Shrouded", mult: "7x", appearance: "Translucent forest-green, many particles.", source: "Elder Mossripper (25%) or Appraisal." },
+            { name: "Tidal", mult: "7x", appearance: "Light blue with water particles.", source: "Rod of the Forgotten Fang (25% chance)." },
+            { name: "Evil", mult: "6.5x", appearance: "Red with lightning and evil face particles.", source: "Evil Pitchfork (20% chance)." },
+            { name: "Luminescent", mult: "6.5x", appearance: "Translucent with sandy texture.", source: "Luminescent/Ruinous Oath (100% perfect catch)." },
+            { name: "Aurora", mult: "6.5x", appearance: "Pastel neon pink, RGB glow.", source: "Aurora Rod or Bait (15-30% chance)." },
+            { name: "Oscar", mult: "6.4x", appearance: "Mixture of red and yellow accents.", source: "Great Rod Of Oscar (5% chance)." },
+            { name: "Sunken", mult: "6.3x", appearance: "Dark green, green smoke and runic symbols.", source: "Sunken Rod (5%) or Treasure Chests (3.83%)." },
+            { name: "Toxic", mult: "6x", appearance: "Purple, magma texture with bubbles.", source: "Toxic Spire Rod (15% chance)." },
+            { name: "Nuclear", mult: "6x", appearance: "Radioactive uranium green with bright glow.", source: "Nuke/Cursed Nuke explosion waters (100%)." },
+            { name: "Snowy", mult: "6x", appearance: "Light blue with floating snowflakes.", source: "Fallen Snowblade (5-45% chance)." },
+            { name: "Chilled", mult: "6x", appearance: "White-cyan, steam effects.", source: "Frostbane Rod (10-30%) or Admin Events." },
+            { name: "Nova", mult: "6x", appearance: "White and purple mixture.", source: "Rod of Cosmos, Cerulean Fang, or Starfall (5%)." },
+            { name: "Heavenly", mult: "6x", appearance: "Pastel neon yellow with camera-facing crucifix.", source: "Heaven's Rod (35% chance)." },
+            { name: "Subspace", mult: "6x", appearance: "Pink-purple with dark-pink sparkles.", source: "Quantum enchantment (25% chance)." },
+            { name: "Anomalous", mult: "5.55x", appearance: "Red glitchy particles.", source: "Anomalous enchantment (20% chance)." },
+            { name: "King's Blessing", mult: "5.5x", appearance: "Crown on head; 75-150% larger with Poseidon Rod.", source: "Poseidon Rod (10% chance)." },
+            { name: "Mythical", mult: "5.5x", appearance: "Certain parts glow like Sparkling.", source: "Mythical Rod (30% chance)." },
+            { name: "Abyssal", mult: "5.5x", appearance: "Neon blue with emitting particles.", source: "Abyssal Specter or Rod of Depths (25-30%)." },
+            { name: "Prismize", mult: "5.5x", appearance: "Glassy, shifting magenta, black, and purple.", source: "Ethereal Prism Rod (50% chance)." },
+            { name: "Spirit", mult: "5.2x", appearance: "Translucent purple.", source: "Spiritbinder (15%) or Appraisal (0.05%)." },
+            { name: "Siren's Spite", mult: "5x", appearance: "Dark red with red crown; overrides other mutations.", source: "Evil Pitchfork (25% chance)." },
+            { name: "Rainbow Cluster", mult: "5x", appearance: "Glows rainbow colors.", source: "Rainbow Cluster Rod (20-35% during Rainbow)." },
+            { name: "Levitas", mult: "5x", appearance: "Pure white.", source: "Onirifalx (50% chance)." },
+            { name: "Cursed Touch", mult: "5x", appearance: "Neon green.", source: "Great Dreamer Rod (20% chance)." },
+            { name: "Nico's Nyantics", mult: "5x", appearance: "Pink/blue with paw and confetti particles.", source: "Nico's Yarncaster (25% chance)." },
+            { name: "Gemstone", mult: "5x", appearance: "Multi-color mixture with glassy texture.", source: "Treasure Rod (20% chance)." },
+            { name: "Sanguine", mult: "5x", appearance: "Blood red.", source: "Blood Reckoning or Sanguine Spire (30%)." },
+            { name: "Carrot", mult: "5x", appearance: "Orange and green colors.", source: "Carrot Rod or Carrot Pool (15% chance)." },
+            { name: "Ashen Fortune", mult: "5x", appearance: "Lava-like appearance.", source: "Volcanic Rod (20%) or Magma Rod (5%)." },
+            { name: "Emberflame", mult: "5x", appearance: "Blazing flame.", source: "Blazebringer Rod (5% chance)." },
+            { name: "Colossal Ink", mult: "5x", appearance: "Light blue appearance.", source: "Colossal Ink Bait (100% chance)." },
+            { name: "Galactic", mult: "5x", appearance: "Black with large golden aura.", source: "Astrolure Bait (100% chance)." },
+            { name: "Lobster", mult: "5x", appearance: "Dark shade of red.", source: "Lobster Rod (30% chance)." },
+            { name: "Nullified", mult: "5x", appearance: "Rainbow neon color with rainbow glitchy aura.", source: "Nullbit Bait (100% chance)." },
+            { name: "Greedy", mult: "5x", appearance: "Dark gold, glowing yellow with rays.", source: "Rod of The Eternal King (60%) or Scurvy Rod (13%)." }
+        ]
+    };
+
+    let currentCategory = 'rods';
+
+    function switchTab(cat) {
+        currentCategory = cat;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.innerText.toLowerCase().includes(cat));
+        });
+        renderSidebar();
+        document.getElementById('details-panel').innerHTML = '<div style="text-align: center; color: #777; margin-top: 50px;"><h3>Select an item from the list</h3></div>';
+    }
+
+    function renderSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.innerHTML = '';
+        database[currentCategory].forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerText = item.name;
+            div.onclick = () => showDetails(index);
+            sidebar.appendChild(div);
+        });
+    }
+
+    function showDetails(index) {
+        const item = database[currentCategory][index];
+        const panel = document.getElementById('details-panel');
+        
+        document.querySelectorAll('.list-item').forEach((el, i) => {
+            el.classList.toggle('selected', i === index);
+        });
+
+        if (currentCategory === 'rods') {
+            panel.innerHTML = `
+                <div class="info-card">
+                    <h2>${item.name}</h2>
+                    <div class="stat-row"><span class="label">Price:</span> ${item.p} C$</div>
+                    <div class="stat-row"><span class="label">Luck:</span> +${item.luck}%</div>
+                    <div class="stat-row"><span class="label">Lure Speed:</span> ${item.lure}</div>
+                    <div class="stat-row"><span class="label">Max Weight:</span> ${item.w}</div>
+                    <div class="passive-box">
+                        <strong>PASSIVE ABILITY:</strong><br>${item.pass}
+                    </div>
+                </div>
+            `;
+        } else {
+            panel.innerHTML = `
+                <div class="info-card">
+                    <h2>${item.name} Mutation</h2>
+                    <div class="stat-row"><span class="label">Value Multiplier:</span> ${item.mult}</div>
+                    <div class="stat-row"><strong>APPEARANCE:</strong><br>${item.appearance}</div>
+                    <div class="stat-row" style="margin-top:20px;"><strong>OBTAINED VIA:</strong><br>${item.source}</div>
+                </div>
+            `;
+        }
+    }
+
+    // Initialize
+    renderSidebar();
+</script>
+
+</body>
+</html>
